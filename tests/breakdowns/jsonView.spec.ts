@@ -387,11 +387,13 @@ test.describe('JSON view breakdown (nginx-json)', () => {
       const clipboardContent = await handle.jsonValue();
       // Navigate to url from clipboard
       await page.goto(clipboardContent);
-      // Short default viewport (see setDefaultViewportSize) leaves the linked row below the fold;
-      // scroll before asserting visibility in the viewport.
+      // Following the shared link should restore the selected line, auto-expand its
+      // (previously collapsed) node, and scroll to it. Assert those signals directly:
+      // the expanded row is taller than the short default viewport, so a toBeInViewport()
+      // geometry check on the whole <li> is unreliable (only a sliver intersects the fold).
       const restoredLine = page.getByText(selectedLogLineText ?? '').first();
-      await restoredLine.scrollIntoViewIfNeeded();
-      await expect(restoredLine).toBeInViewport();
+      await expect(restoredLine).toHaveAttribute('data-scrolled', 'true');
+      await expect(restoredLine).toHaveAttribute('aria-expanded', 'true');
     });
 
     test('derived field links', async ({ page, context }) => {
